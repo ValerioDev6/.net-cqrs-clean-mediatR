@@ -7,7 +7,7 @@ using MediatR;
 
 namespace CLINICA.Application.UseCases.patient.Command.CreateCommand;
 
-public class CreatePatinetHandler: IRequestHandler<CreatePatientCommand, BaseResponse<bool>>
+public class CreatePatinetHandler : IRequestHandler<CreatePatientCommand, BaseResponse<bool>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
@@ -18,7 +18,10 @@ public class CreatePatinetHandler: IRequestHandler<CreatePatientCommand, BaseRes
         _mapper = mapper;
     }
 
-    public async Task<BaseResponse<bool>> Handle(CreatePatientCommand request, CancellationToken cancellationToken)
+    public async Task<BaseResponse<bool>> Handle(
+        CreatePatientCommand request,
+        CancellationToken cancellationToken
+    )
     {
         var response = new BaseResponse<bool>();
         try
@@ -36,7 +39,7 @@ public class CreatePatinetHandler: IRequestHandler<CreatePatientCommand, BaseRes
                 patient.GenderId,
                 patient.Phone,
             };
-            response.Data = await _unitOfWork.Patients.ExecAsync(SP.uspPatientRegister, parameters);
+            response.Data = await _unitOfWork.Patient.ExecAsync(SP.uspPatientRegister, parameters);
             if (response.Data)
             {
                 response.IsSuccess = true;

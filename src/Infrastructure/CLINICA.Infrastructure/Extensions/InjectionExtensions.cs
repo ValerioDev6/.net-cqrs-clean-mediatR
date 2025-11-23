@@ -1,16 +1,32 @@
-
+using CLINICA.Application.Interfaces.Authentication;
 using CLINICA.Application.Interfaces.Services;
+using CLINICA.Infrastructure.Authentication;
 using CLINICA.Infrastructure.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace CLINICA.Infrastructure.Extensions;
-
-public static class InjectionExtensions
+namespace CLINICA.Infrastructure.Extensions
 {
-    public static IServiceCollection AddInjectionInfrastructure(this IServiceCollection services)
+    public static class InjectionExtensions
     {
-        services.AddTransient<IFileStorage, FileStorage>();
-        return services;
-    }
+        public static IServiceCollection AddInjectionInfrastructure(
+            this IServiceCollection services,
+            ConfigurationManager configuration
+        )
+        {
+            services.AddTransient<IFileStorage, FileStorage>();
+            services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
+            services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 
+            services.AddSingleton<IAuthorizationHandler, PermissionAuthorizationHandler>();
+            services.AddSingleton<
+                IAuthorizationPolicyProvider,
+                PermissionAuthorizationPolicyProvider
+            >();
+           services.AddScoped<IPermissionService, PermissionService>();
+
+            return services;
+        }
+    }
 }

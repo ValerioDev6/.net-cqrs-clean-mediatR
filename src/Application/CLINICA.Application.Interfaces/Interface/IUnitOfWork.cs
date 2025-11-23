@@ -5,13 +5,12 @@ namespace CLINICA.Application.Interfaces.Interface;
 
 public interface IUnitOfWork : IDisposable
 {
-       IGenericRepository<Analysis> Analysis { get; }
-       IGenericRepository<Exams> Exams { get; }
-       IGenericRepository<Patient> Patients { get; }
-       IGenericRepository<Medic> Medics { get; }
-       IGenericRepository<TakeExam> TakeExams { get; }
-       IGenericRepository<Result> Results { get; }
-
-       TransactionScope BeginTransaction();
-
+    IGenericRepository<Analysis> Analysis { get; }
+    IExamRepository Exam { get; }
+    IPatientRepository Patient { get; }
+    IMedicRepository Medic { get; }
+    ITakeExamRespository TakeExam { get; }
+    IResulsRespository Result { get; }
+    IUserRepository User { get; }
+    TransactionScope BeginTransaction();
 }

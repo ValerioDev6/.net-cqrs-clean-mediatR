@@ -7,27 +7,21 @@ using Dapper;
 
 namespace CLINICA.Persistence.Repository;
 
-public class ResultsRespository : IResulsRespository
+public class ResultsRespository : GenericRepository<Result>, IResulsRespository
 {
     private readonly ApplicationDbContext _context;
 
     public ResultsRespository(ApplicationDbContext context)
+        : base(context)
     {
         _context = context;
-    }
-
-    public async Task<int> CountAsync(string tableName)
-    {
-        using var connection = _context.CreateConnection;
-        var query = $"SELECT COUNT(1) FROM {tableName}";
-        var count = await connection.ExecuteScalarAsync<int>(query, commandType: CommandType.Text);
-        return count;
     }
 
     public async Task EditResult(Result result)
     {
         var connection = _context.CreateConnection;
-        var sql = @"UPDATE Results
+        var sql =
+            @"UPDATE Results
                         SET TakeExamId = @TakeExamId
                         WHERE ResultId = @ResultId";
 
@@ -41,7 +35,8 @@ public class ResultsRespository : IResulsRespository
     public async Task EditResultDetail(ResultDetail resultDetail)
     {
         var connection = _context.CreateConnection;
-        var sql = @"UPDATE ResultDetail
+        var sql =
+            @"UPDATE ResultDetail
                         SET ResultFile = @ResultFile,
                             TakeExamDetailId = @TakeExamDetailId
                         WHERE ResultDetailId = @ResultDetailId";
@@ -54,18 +49,25 @@ public class ResultsRespository : IResulsRespository
         await connection.ExecuteAsync(sql, param: parameters);
     }
 
-    public async Task<IEnumerable<GetAllResultsResponseDto>> GetAllResultsAsync(string storeProcedure, object parameters)
+    public async Task<IEnumerable<GetAllResultsResponseDto>> GetAllResultsAsync(
+        string storeProcedure,
+        object parameters
+    )
     {
         var connection = _context.CreateConnection;
         var objParam = new DynamicParameters(parameters);
-        var takeExams = await connection.QueryAsync<GetAllResultsResponseDto>(storeProcedure, param: objParam);
+        var takeExams = await connection.QueryAsync<GetAllResultsResponseDto>(
+            storeProcedure,
+            param: objParam
+        );
         return takeExams;
     }
 
     public async Task<Result?> GetResultById(int resultId)
     {
         var connection = _context.CreateConnection;
-        var sql = @"SELECT ResultId, TakeExamId
+        var sql =
+            @"SELECT ResultId, TakeExamId
                         FROM Results WHERE ResultId = @ResultId";
 
         var parameters = new DynamicParameters();
@@ -78,7 +80,8 @@ public class ResultsRespository : IResulsRespository
     public async Task<IEnumerable<ResultDetail>> GetResultDetailByResultId(int resultId)
     {
         var connection = _context.CreateConnection;
-        var sql = @"SELECT ResultDetailId, ResultId, ResultFile, TakeExamDetailId
+        var sql =
+            @"SELECT ResultDetailId, ResultId, ResultFile, TakeExamDetailId
                         FROM ResultDetail WHERE ResultId = @ResultId";
 
         var parameters = new DynamicParameters();
@@ -91,7 +94,8 @@ public class ResultsRespository : IResulsRespository
     public async Task<ResultDetail?> GetResultFile(int resultId, int resultDetailId)
     {
         var connection = _context.CreateConnection;
-        var sql = @"SELECT ResultDetailId, ResultId, ResultFile, TakeExamDetailId
+        var sql =
+            @"SELECT ResultDetailId, ResultId, ResultFile, TakeExamDetailId
                         FROM ResultDetail WHERE ResultDetailId = @ResultDetailId
                         AND ResultId = @ResultId";
 
@@ -99,14 +103,18 @@ public class ResultsRespository : IResulsRespository
         parameters.Add("ResultId", resultId);
         parameters.Add("ResultDetailId", resultDetailId);
 
-        var resultFile = await connection.QuerySingleOrDefaultAsync<ResultDetail>(sql, param: parameters);
+        var resultFile = await connection.QuerySingleOrDefaultAsync<ResultDetail>(
+            sql,
+            param: parameters
+        );
         return resultFile;
     }
 
     public async Task<Result> RegisterResult(Result result)
     {
         var connection = _context.CreateConnection;
-        var sql = @"INSERT INTO Results(TakeExamId, State, AuditCreateDate)
+        var sql =
+            @"INSERT INTO Results(TakeExamId, State, AuditCreateDate)
                         VALUES (@TakeExamId, @State, @AuditCreateDate)
                         SELECT CAST(SCOPE_IDENTITY() AS INT)";
 
@@ -115,8 +123,7 @@ public class ResultsRespository : IResulsRespository
         parameters.Add("State", 1);
         parameters.Add("AuditCreateDate", DateTime.Now);
 
-        var resultId = await connection
-            .QueryFirstOrDefaultAsync<int>(sql, param: parameters);
+        var resultId = await connection.QueryFirstOrDefaultAsync<int>(sql, param: parameters);
         result.ResultId = resultId;
         return result;
     }
@@ -124,7 +131,8 @@ public class ResultsRespository : IResulsRespository
     public async Task RegisterResultDetail(ResultDetail resultDetail)
     {
         var connection = _context.CreateConnection;
-        var sql = @"INSERT INTO ResultDetail(ResultId, ResultFile, TakeExamDetailId)
+        var sql =
+            @"INSERT INTO ResultDetail(ResultId, ResultFile, TakeExamDetailId)
                         VALUES(@ResultId, @ResultFile, @TakeExamDetailId)";
 
         var parameters = new DynamicParameters();

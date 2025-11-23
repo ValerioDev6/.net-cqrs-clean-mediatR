@@ -5,6 +5,7 @@ using CLINICA.Application.UseCases.TakeExam.Command.CreateCommand;
 using CLINICA.Application.UseCases.TakeExam.Command.UpdateCommand;
 using CLINICA.Domain.Entities;
 using TakeEntity = CLINICA.Domain.Entities.TakeExam;
+
 namespace CLINICA.Application.UseCases.Mappings;
 
 public class TakeExamMappingProfile : Profile

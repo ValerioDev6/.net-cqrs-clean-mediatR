@@ -1,5 +1,3 @@
-
-
 using CLINICA.Application.UseCases.Common.Base;
 using MediatR;
 

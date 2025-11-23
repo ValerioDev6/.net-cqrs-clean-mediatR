@@ -3,10 +3,12 @@ using CLINICA.Domain.Entities;
 
 namespace CLINICA.Application.Interfaces.Interface;
 
-public interface IResulsRespository
+public interface IResulsRespository : IGenericRepository<Result>
 {
-    Task<IEnumerable<GetAllResultsResponseDto>> GetAllResultsAsync(string storeProcedure, object parameters);
-    Task<int> CountAsync(string tableName);
+    Task<IEnumerable<GetAllResultsResponseDto>> GetAllResultsAsync(
+        string storeProcedure,
+        object parameters
+    );
     Task<Result?> GetResultById(int resultId);
     Task<IEnumerable<ResultDetail>> GetResultDetailByResultId(int resultId);
     Task<Result> RegisterResult(Result result);

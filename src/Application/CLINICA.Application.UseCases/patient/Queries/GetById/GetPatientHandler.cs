@@ -7,7 +7,8 @@ using MediatR;
 
 namespace CLINICA.Application.UseCases.patient.Queries.GetById;
 
-public class GetPatientHandler:IRequestHandler<GetPatientByIdQuery, BaseResponse<GetPatientByIdResponseDto>>
+public class GetPatientHandler
+    : IRequestHandler<GetPatientByIdQuery, BaseResponse<GetPatientByIdResponseDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
@@ -18,13 +19,15 @@ public class GetPatientHandler:IRequestHandler<GetPatientByIdQuery, BaseResponse
         _mapper = mapper;
     }
 
-    public async Task<BaseResponse<GetPatientByIdResponseDto>> Handle(GetPatientByIdQuery request, CancellationToken cancellationToken)
+    public async Task<BaseResponse<GetPatientByIdResponseDto>> Handle(
+        GetPatientByIdQuery request,
+        CancellationToken cancellationToken
+    )
     {
         var response = new BaseResponse<GetPatientByIdResponseDto>();
         try
         {
-
-            var patient = await _unitOfWork.Patients.GetById(SP.uspPatientById, request);
+            var patient = await _unitOfWork.Patient.GetByIdAsync(SP.uspPatientById, request);
             if (patient == null)
             {
                 response.IsSuccess = false;
@@ -32,7 +35,7 @@ public class GetPatientHandler:IRequestHandler<GetPatientByIdQuery, BaseResponse
                 return response;
             }
             response.IsSuccess = true;
-            response.Data =  _mapper.Map<GetPatientByIdResponseDto>(patient) ;
+            response.Data = _mapper.Map<GetPatientByIdResponseDto>(patient);
         }
         catch (Exception e)
         {

@@ -10,25 +10,30 @@ using MediatR;
 
 namespace CLINICA.Application.UseCases.Medics.Queries.GetAll;
 
-public class GetAllMedicsHandler : IRequestHandler<GetAllMedicsQuery, BasePaginationResponse<IEnumerable<GetAllMedicsResponseDto>>>
+public class GetAllMedicsHandler
+    : IRequestHandler<
+        GetAllMedicsQuery,
+        BasePaginationResponse<IEnumerable<GetAllMedicsResponseDto>>
+    >
 {
-    private readonly IMedicRepository _medicRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public GetAllMedicsHandler(IMedicRepository medicRepository, IUnitOfWork unitOfWork)
+    public GetAllMedicsHandler(IUnitOfWork unitOfWork)
     {
-        _unitOfWork  = unitOfWork;
-        _medicRepository = medicRepository;
+        _unitOfWork = unitOfWork;
     }
 
-    public async Task<BasePaginationResponse<IEnumerable<GetAllMedicsResponseDto>>> Handle(GetAllMedicsQuery request, CancellationToken cancellationToken)
+    public async Task<BasePaginationResponse<IEnumerable<GetAllMedicsResponseDto>>> Handle(
+        GetAllMedicsQuery request,
+        CancellationToken cancellationToken
+    )
     {
         var response = new BasePaginationResponse<IEnumerable<GetAllMedicsResponseDto>>();
         try
         {
-            var count = await _unitOfWork.Medics.CountAsync(TB.Medics);
-            var medics = await _medicRepository.GetListMedics(SP.uspMedicsList, request);
-            if (medics  != null)
+            var count = await _unitOfWork.Medic.CountAsync(TB.Medics);
+            var medics = await _unitOfWork.Medic.GetListMedics(SP.uspMedicsList, request);
+            if (medics != null)
             {
                 response.IsSuccess = true;
                 response.PageNumber = request.PageNumber;
@@ -40,7 +45,7 @@ public class GetAllMedicsHandler : IRequestHandler<GetAllMedicsQuery, BasePagina
         }
         catch (Exception ex)
         {
-            response.Message = ex.Message;            
+            response.Message = ex.Message;
         }
         return response;
     }

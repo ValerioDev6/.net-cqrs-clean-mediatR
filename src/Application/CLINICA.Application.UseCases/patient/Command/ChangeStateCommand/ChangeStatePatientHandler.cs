@@ -7,7 +7,8 @@ using MediatR;
 
 namespace CLINICA.Application.UseCases.patient.Command.ChangeStateCommand;
 
-public class ChangeStatePatientHandler : IRequestHandler<ChangeStatePatientCommand, BaseResponse<bool>>
+public class ChangeStatePatientHandler
+    : IRequestHandler<ChangeStatePatientCommand, BaseResponse<bool>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
@@ -18,7 +19,10 @@ public class ChangeStatePatientHandler : IRequestHandler<ChangeStatePatientComma
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<BaseResponse<bool>> Handle(ChangeStatePatientCommand request, CancellationToken cancellationToken)
+    public async Task<BaseResponse<bool>> Handle(
+        ChangeStatePatientCommand request,
+        CancellationToken cancellationToken
+    )
     {
         var response = new BaseResponse<bool>();
         try
@@ -26,7 +30,10 @@ public class ChangeStatePatientHandler : IRequestHandler<ChangeStatePatientComma
             var patient = _mapper.Map<Patient>(request);
             var parameters = new { patient.PatientId, patient.State };
 
-            response.Data = await _unitOfWork.Patients.ExecAsync(SP.uspPatientChangeState, parameters);
+            response.Data = await _unitOfWork.Patient.ExecAsync(
+                SP.uspPatientChangeState,
+                parameters
+            );
             if (response.Data)
             {
                 response.IsSuccess = true;

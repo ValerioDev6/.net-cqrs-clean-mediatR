@@ -7,7 +7,7 @@ using MediatR;
 
 namespace CLINICA.Application.UseCases.Exam.Commands.UpdateCommand;
 
-public class UpdateExamHandler: IRequestHandler<UpdateExamCommand, BaseResponse<bool>>
+public class UpdateExamHandler : IRequestHandler<UpdateExamCommand, BaseResponse<bool>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
@@ -18,7 +18,10 @@ public class UpdateExamHandler: IRequestHandler<UpdateExamCommand, BaseResponse<
         _mapper = mapper;
     }
 
-    public async Task<BaseResponse<bool>> Handle(UpdateExamCommand request, CancellationToken cancellationToken)
+    public async Task<BaseResponse<bool>> Handle(
+        UpdateExamCommand request,
+        CancellationToken cancellationToken
+    )
     {
         var response = new BaseResponse<bool>();
 
@@ -27,9 +30,9 @@ public class UpdateExamHandler: IRequestHandler<UpdateExamCommand, BaseResponse<
             var exman = _mapper.Map<Exams>(request);
             var parameters = new
             {
-                exman.Name ,
-                exman.AnalysisId ,
-                exman.ExamId
+                exman.Name,
+                exman.AnalysisId,
+                exman.ExamId,
             };
             response.Data = await _unitOfWork.Analysis.ExecAsync(SP.uspExamEdit, parameters);
             if (response.Data)

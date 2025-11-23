@@ -1,4 +1,3 @@
-
 using AutoMapper;
 using CLINICA.Application.Dtos.Results.Response;
 using CLINICA.Application.UseCases.Results.Command.CreateCommad;
@@ -11,13 +10,11 @@ public class ResultMappingProfile : Profile
 {
     public ResultMappingProfile()
     {
-        CreateMap<Result, GetResultByIdResponseDto>()
-               .ReverseMap();
+        CreateMap<Result, GetResultByIdResponseDto>().ReverseMap();
 
-        CreateMap<ResultDetail, GetResultDetailByResultIdResponseDto>()
-            .ReverseMap();
+        CreateMap<ResultDetail, GetResultDetailByResultIdResponseDto>().ReverseMap();
 
-         CreateMap<CreateResultCommand, Result>()
+        CreateMap<CreateResultCommand, Result>()
             .ForMember(dest => dest.ResultDetails, opt => opt.Ignore());
         CreateMap<UpdateResultCommand, Result>();
         CreateMap<UpdateResultDetailCommand, ResultDetail>();

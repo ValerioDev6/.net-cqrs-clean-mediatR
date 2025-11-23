@@ -7,7 +7,8 @@ using MediatR;
 
 namespace CLINICA.Application.UseCases.Exam.Queries.GetById;
 
-public class GetExamHandler:IRequestHandler<GetExamByIdQuery, BaseResponse<GetByIdExamResponseDto>>
+public class GetExamHandler
+    : IRequestHandler<GetExamByIdQuery, BaseResponse<GetByIdExamResponseDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
@@ -18,12 +19,15 @@ public class GetExamHandler:IRequestHandler<GetExamByIdQuery, BaseResponse<GetBy
         _mapper = mapper;
     }
 
-    public async Task<BaseResponse<GetByIdExamResponseDto>> Handle(GetExamByIdQuery request, CancellationToken cancellationToken)
+    public async Task<BaseResponse<GetByIdExamResponseDto>> Handle(
+        GetExamByIdQuery request,
+        CancellationToken cancellationToken
+    )
     {
         var response = new BaseResponse<GetByIdExamResponseDto>();
         try
         {
-            var exam = await _unitOfWork.Exams.GetById(SP.uspExamById, request);
+            var exam = await _unitOfWork.Exam.GetByIdAsync(SP.uspExamById, request);
 
             if (exam == null)
             {
@@ -32,7 +36,7 @@ public class GetExamHandler:IRequestHandler<GetExamByIdQuery, BaseResponse<GetBy
                 return response;
             }
             response.IsSuccess = true;
-            response.Data =  _mapper.Map<GetByIdExamResponseDto>(exam) ;
+            response.Data = _mapper.Map<GetByIdExamResponseDto>(exam);
         }
         catch (Exception e)
         {

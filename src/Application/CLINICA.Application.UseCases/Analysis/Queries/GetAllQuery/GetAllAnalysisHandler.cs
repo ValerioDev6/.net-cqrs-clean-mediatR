@@ -7,25 +7,37 @@ using MediatR;
 
 namespace CLINICA.Application.UseCases.Analysis.Queries.GetAllQuery;
 
-public class GetAllAnalysisHandler : IRequestHandler<GetAllAnalysisQuery, BasePaginationResponse<IEnumerable<GetAllAnalysisResponseDto>>>
+public class GetAllAnalysisHandler
+    : IRequestHandler<
+        GetAllAnalysisQuery,
+        BasePaginationResponse<IEnumerable<GetAllAnalysisResponseDto>>
+    >
 {
     private readonly IMapper _mapper;
+
     //    private readonly IAnalysisRepository _analysisRepository;
     private readonly IUnitOfWork _unitOfWork;
+
     public GetAllAnalysisHandler(IMapper mapper, IUnitOfWork unitOfWork)
     {
         _mapper = mapper;
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<BasePaginationResponse<IEnumerable<GetAllAnalysisResponseDto>>> Handle(GetAllAnalysisQuery request, CancellationToken cancellationToken)
+    public async Task<BasePaginationResponse<IEnumerable<GetAllAnalysisResponseDto>>> Handle(
+        GetAllAnalysisQuery request,
+        CancellationToken cancellationToken
+    )
     {
         var response = new BasePaginationResponse<IEnumerable<GetAllAnalysisResponseDto>>();
 
         try
         {
             var count = await _unitOfWork.Analysis.CountAsync(TB.Analysis);
-            var analysis = await _unitOfWork.Analysis.GetAllWithPagination(SP.uspAnalysisList, request);
+            var analysis = await _unitOfWork.Analysis.GetAllWithPaginationAsync(
+                SP.uspAnalysisList,
+                request
+            );
             if (analysis is not null)
             {
                 response.IsSuccess = true;

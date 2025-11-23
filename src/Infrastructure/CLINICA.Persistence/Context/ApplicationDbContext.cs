@@ -2,18 +2,19 @@ using System.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 
-namespace CLINICA.Persistence.Context;
-
-public class ApplicationDbContext
+namespace CLINICA.Persistence.Context
 {
-    private readonly IConfiguration _configuration;
-    private readonly string _connectionString;
-    
-    public ApplicationDbContext(IConfiguration configuration)
+    public class ApplicationDbContext
     {
-        _configuration = configuration;
-        _connectionString = _configuration.GetConnectionString("ClinicalConnection")!;
-    }
+        private readonly IConfiguration _configuration;
+        private readonly string _connectionString;
 
-    public IDbConnection CreateConnection => new SqlConnection(_connectionString);
+        public ApplicationDbContext(IConfiguration configuration)
+        {
+            _configuration = configuration;
+            _connectionString = _configuration.GetConnectionString("ClinicalConnection")!;
+        }
+
+        public IDbConnection CreateConnection => new SqlConnection(_connectionString);
+    }
 }

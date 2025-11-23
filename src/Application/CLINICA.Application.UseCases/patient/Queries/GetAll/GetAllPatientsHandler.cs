@@ -7,24 +7,29 @@ using MediatR;
 
 namespace CLINICA.Application.UseCases.patient.Queries.GetAll;
 
-public class GetAllPatientsHandler : IRequestHandler<GetAllPatientsQuery, BasePaginationResponse<IEnumerable<GetAllPatientsResponseDto>>>
+public class GetAllPatientsHandler
+    : IRequestHandler<
+        GetAllPatientsQuery,
+        BasePaginationResponse<IEnumerable<GetAllPatientsResponseDto>>
+    >
 {
-    private readonly IPatientRepository _patientRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public GetAllPatientsHandler(IPatientRepository patientRepository, IUnitOfWork unitOfWork)
+    public GetAllPatientsHandler(IUnitOfWork unitOfWork)
     {
-        _patientRepository = patientRepository;
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<BasePaginationResponse<IEnumerable<GetAllPatientsResponseDto>>> Handle(GetAllPatientsQuery request, CancellationToken cancellationToken)
+    public async Task<BasePaginationResponse<IEnumerable<GetAllPatientsResponseDto>>> Handle(
+        GetAllPatientsQuery request,
+        CancellationToken cancellationToken
+    )
     {
         var response = new BasePaginationResponse<IEnumerable<GetAllPatientsResponseDto>>();
         try
         {
-            var count = await _unitOfWork.Patients.CountAsync(TB.Patients);
-            var patients = await _patientRepository.PatientsList(SP.uspPatientList, request);
+            var count = await _unitOfWork.Patient.CountAsync(TB.Patients);
+            var patients = await _unitOfWork.Patient.PatientsList(SP.uspPatientList, request);
             if (patients != null)
             {
                 response.IsSuccess = true;
